@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, inputs, pc, ... }:
+{ config, pkgs, pkgs-yabai, inputs, pc, ... }:
 
 {
   nixpkgs.hostPlatform = pc.system;
@@ -81,6 +81,6 @@
 
 
   system = import ./system.nix;
-  services.yabai = import ../configs/mac/yabai.nix;
+  services.yabai = (import ../configs/mac/yabai.nix) // { package = pkgs-yabai.yabai; };
   services.skhd = import ../configs/mac/skhd.nix;
 }

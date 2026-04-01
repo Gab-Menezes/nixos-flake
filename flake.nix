@@ -1,6 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-yabai.url = "github:NixOS/nixpkgs/116036d574992ee61d97d16c4b065dca3f871974";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -44,10 +45,11 @@
       darwinConfigurations = {
         ${macPc.host} = nix-darwin.lib.darwinSystem {
           system = macPc.system;
-          specialArgs = { 
-            system = macPc.system; 
+          specialArgs = {
+            system = macPc.system;
             pc = macPc;
             inherit inputs;
+            pkgs-yabai = import inputs.nixpkgs-yabai { system = macPc.system; };
           };
           modules = [ ./mac/configuration.nix ];
         };
