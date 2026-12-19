@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, pkgs-yabai, inputs, pc, ... }:
+{ config, pkgs, pkgs-yabai, pkgs-master, pkgs-mpv, inputs, pc, ... }:
 
 {
   nixpkgs.hostPlatform = pc.system;
@@ -21,7 +21,8 @@
   ];
 
   home-manager = {
-    extraSpecialArgs = { inherit inputs; inherit pc; };
+    backupFileExtension = "backup";
+    extraSpecialArgs = { inherit inputs pc pkgs-master pkgs-mpv; };
     users = {
       ${pc.user} = import ./home.nix;
     };

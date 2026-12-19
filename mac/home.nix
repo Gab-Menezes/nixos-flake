@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, pc, ... }:
+{ config, pkgs, pkgs-master, pkgs-mpv, inputs, pc, ... }:
 
 {
   nixpkgs.config.allowUnfree = true;
@@ -28,7 +28,9 @@
     yq-go
     infisical
     ffmpeg
-    claude-code
+    # pkgs.mpv segfaults on Sequoia; pinned, see nixpkgs-mpv in flake.nix
+    pkgs-mpv.mpv
+    pkgs-master.claude-code
     magic-wormhole
     gh
     atuin
@@ -51,6 +53,9 @@
     ansible
     skopeo
     crane
+    tmux
+    google-cloud-sdk
+    # cowsay
 
     uv
     # python313
@@ -116,6 +121,10 @@
 
   programs.vscode = {
     enable = true;
+    # vscode 1.129.1 is broken on aarch64-darwin in nixos-unstable
+    # (https://github.com/NixOS/nixpkgs/issues/543690); fix is only in master
+    # so far. Revert to pkgs.vscode once the fix reaches nixos-unstable.
+    package = pkgs-master.vscode;
 
     profiles.default = {
       extensions = with pkgs.vscode-extensions; [
@@ -166,9 +175,14 @@
   };
   programs.git = {
     enable = true;
-    settings.user = {
-      email = "gaha204@hotmail.com";
-      name = "Gabriel";
+    settings = {
+      user = {
+        email = "gaha204@hotmail.com";
+        name = "Gabriel";
+      };
+      pull.rebase = true;
+      rebase.autoStash = true;
+      alias.sync = "!git pull --rebase && git push";
     };
   };
   programs.fastfetch = {
@@ -202,6 +216,7 @@
       { id = "eimadpbcbfnmbkopoojfekhnkhdbieeh"; } # dark reader
       { id = "ponfpcnoihfmfllpaingbgckeeldkhle"; } # enhance for youtube
       { id = "mnjggcdmjocbbbhaepdhchncahnbgone"; } # sponsorblock
+      { id = "hehggadaopoacecdllhhajmbjkdcmajg"; } # chatgpt
     ];
   };
 
@@ -218,6 +233,7 @@
   # };
   programs.yazi = {
     enable = true;
+    shellWrapperName = "y";
   };
 
   nix.registry.self.flake = inputs.self;

@@ -52,4 +52,32 @@ sudo nix-collect-garbage -d
 
 # As a separation of concerns - you will need to run this command to clean out boot
 sudo /run/current-system/bin/switch-to-configuration boot
-``
+```
+
+* Clean up stale skhd / yabai Accessibility entries (macOS)
+    * Every rebuild that bumps skhd/yabai gives the binary a new `/nix/store/<hash>/bin/...`
+      path. macOS TCC grants Accessibility per-path, so each new hash creates a fresh
+      entry and the old ones are never removed -> the list keeps growing.
+    * The system TCC database (`/Library/Application Support/com.apple.TCC/TCC.db`) is
+      SIP-protected: it cannot be edited from the terminal even as root / with Full Disk
+      Access (`DELETE` -> "attempt to write a readonly database"). The UI is the only
+      supported way to prune it.
+    * The UI shows every row as just `skhd` / `yabai` with no path, so you can't tell the
+      live entry from the dead ones. Easiest fix is to remove them all and re-grant:
+        1. System Settings -> Privacy & Security -> Accessibility
+        2. Select every `skhd` and `yabai` row and click `-` to remove them (auth with Touch ID)
+        3. Restart the services so the current binary re-registers:
+           ```
+           skhd --restart-service
+           yabai --restart-service
+           ```
+        4. Re-enable the single `skhd` and `yabai` entry that reappear
+    * To inspect which paths are registered vs. garbage-collected (read-only, needs the
+      terminal to have Full Disk Access):
+      ```
+      sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
+        "SELECT client FROM access WHERE service='kTCCServiceAccessibility' \
+         AND (client LIKE '%skhd%' OR client LIKE '%yabai%');"
+      # the currently-running paths are the ones to keep:
+      ps -o comm= -p $(pgrep -x skhd) $(pgrep -x yabai)
+      ```
