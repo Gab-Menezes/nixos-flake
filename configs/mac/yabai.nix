@@ -16,5 +16,6 @@
     yabai -m rule --add app="^System Settings$" manage=off
     yabai -m rule --add app="^Finder$" manage=off
     yabai -m rule --add app="^InputLeap$" manage=off
+    yabai -m rule --add app="^mpv$" manage=off
   '';
 }

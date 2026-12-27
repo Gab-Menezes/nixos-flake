@@ -1,6 +1,11 @@
 { config, pkgs, pkgs-master, pkgs-mpv, inputs, pc, ... }:
 
 {
+  imports = [
+    ../configs/mac/mpv
+    ../configs/mac/trampolines
+  ];
+
   nixpkgs.config.allowUnfree = true;
 
   home.username = pc.user;
@@ -30,6 +35,7 @@
     ffmpeg
     # pkgs.mpv segfaults on Sequoia; pinned, see nixpkgs-mpv in flake.nix
     pkgs-mpv.mpv
+    qbittorrent
     pkgs-master.claude-code
     magic-wormhole
     gh
@@ -127,6 +133,9 @@
     package = pkgs-master.vscode;
 
     profiles.default = {
+      # VS Code comes from nix, so its own updater can only fail, and it asks
+      # for the admin password while trying.
+      enableUpdateCheck = false;
       extensions = with pkgs.vscode-extensions; [
         vscode-icons-team.vscode-icons
         usernamehw.errorlens
